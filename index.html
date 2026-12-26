@@ -118,7 +118,8 @@ let currentCategory='all',categories=[],cart=[],activeOrderStatus='pending',edit
 const $=id=>document.getElementById(id);
 $('year').textContent=new Date().getFullYear();
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function money(n){return '৳'+Number(n||0).toLocaleString('en-BD')}\nlet supportSettings={phone:'01988377519',whatsapp:'8801988377519',facebook_url:'',telegram_url:''};
+function money(n){return '৳'+Number(n||0).toLocaleString('en-BD')}
+let supportSettings={phone:'01988377519',whatsapp:'8801988377519',facebook_url:'',telegram_url:''};
 async function loadSupportSettings(){const {data}=await sb.from('store_support_settings').select('*').eq('id',1).maybeSingle();if(data)supportSettings={...supportSettings,...data};renderSupportLinks();}
 function renderSupportLinks(){const host=$('ffHelpLinks');if(!host)return;const digits=String(supportSettings.whatsapp||'8801988377519').replace(/\\D/g,'');host.innerHTML='<a href="tel:'+esc(supportSettings.phone)+'">📞 ফোন করুন: '+esc(supportSettings.phone)+'</a><a target="_blank" rel="noopener" href="https://wa.me/'+digits+'?text='+encodeURIComponent('আসসালামু আলাইকুম, FASHION FIRE হেল্পডেস্কে সহায়তা চাই।')+'">WhatsApp-এ মেসেজ করুন</a>'+(supportSettings.facebook_url?'<a target="_blank" rel="noopener" href="'+esc(supportSettings.facebook_url)+'">Facebook Page</a>':'')+(supportSettings.telegram_url?'<a target="_blank" rel="noopener" href="'+esc(supportSettings.telegram_url)+'">Telegram</a>':'');}
 loadSupportSettings();

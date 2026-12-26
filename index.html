@@ -47,7 +47,7 @@ body.account-open #account.account-modal{display:block}
 @media print{html,body{margin:0!important;padding:0!important}.ff-slip{break-after:page;page-break-after:always}.ff-slip:last-child{break-after:auto;page-break-after:auto}}
 
 /* Customer A4 invoice: centered, readable Bengali, content-driven height */
-.ff-pdf-host.ff-a4-host{position:fixed!important;left:0!important;top:0!important;width:210mm!important;min-width:210mm!important;max-width:210mm!important;height:auto!important;min-height:297mm!important;max-height:none!important;overflow:visible!important;background:#fff!important;z-index:99999!important;pointer-events:none!important;padding:0!important;margin:0!important;box-sizing:border-box!important}
+.ff-pdf-host.ff-a4-host{position:fixed!important;left:0!important;top:0!important;width:190mm!important;min-width:190mm!important;max-width:190mm!important;height:auto!important;min-height:297mm!important;max-height:none!important;overflow:visible!important;background:#fff!important;z-index:99999!important;pointer-events:none!important;padding:0!important;margin:0!important;box-sizing:border-box!important}
 .ff-a4-host .ff-customer-slip{display:block!important;box-sizing:border-box!important;width:190mm!important;min-width:190mm!important;max-width:190mm!important;height:auto!important;min-height:277mm!important;max-height:none!important;overflow:visible!important;margin:0 auto!important;padding:12mm 13mm!important;font-family:"Noto Sans Bengali",Arial,sans-serif!important;font-size:11pt!important;line-height:1.65!important;zoom:1!important}
 .ff-a4-host .ff-customer-slip *{font-family:"Noto Sans Bengali",Arial,sans-serif!important;letter-spacing:normal;overflow-wrap:anywhere;word-break:normal}
 .ff-a4-host .ff-customer-slip header{padding:8mm 6mm!important;margin:0 0 2mm!important;border-radius:4mm!important}
@@ -121,6 +121,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function money(n){return '৳'+Number(n||0).toLocaleString('en-BD')}\nlet supportSettings={phone:'01988377519',whatsapp:'8801988377519',facebook_url:'',telegram_url:''};
 async function loadSupportSettings(){const {data}=await sb.from('store_support_settings').select('*').eq('id',1).maybeSingle();if(data)supportSettings={...supportSettings,...data};renderSupportLinks();}
 function renderSupportLinks(){const host=$('ffHelpLinks');if(!host)return;const digits=String(supportSettings.whatsapp||'8801988377519').replace(/\\D/g,'');host.innerHTML='<a href="tel:'+esc(supportSettings.phone)+'">📞 ফোন করুন: '+esc(supportSettings.phone)+'</a><a target="_blank" rel="noopener" href="https://wa.me/'+digits+'?text='+encodeURIComponent('আসসালামু আলাইকুম, FASHION FIRE হেল্পডেস্কে সহায়তা চাই।')+'">WhatsApp-এ মেসেজ করুন</a>'+(supportSettings.facebook_url?'<a target="_blank" rel="noopener" href="'+esc(supportSettings.facebook_url)+'">Facebook Page</a>':'')+(supportSettings.telegram_url?'<a target="_blank" rel="noopener" href="'+esc(supportSettings.telegram_url)+'">Telegram</a>':'');}
+loadSupportSettings();
 $('ffHelpButton')?.addEventListener('click',()=>{$('ffHelpPanel').classList.toggle('open')});
 $('accountHelpLink')?.addEventListener('click',()=>{$('ffHelpPanel').classList.add('open')});
 

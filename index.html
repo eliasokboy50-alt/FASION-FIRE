@@ -422,7 +422,11 @@ $('customerAuthForm').addEventListener('submit',async e=>{
  try{
   if(customerAuthMode==='signup'){
    const {data:signupData,error:signupError}=await sb.functions.invoke('username-signup',{body:{username,password}});
-   if(signupError)throw new Error(signupError.message||'অ্যাকাউন্ট তৈরি করা যায়নি');
+   if(signupError){
+    let detail='';
+    try{const response=signupError.context;if(response&&typeof response.json==='function'){const body=await response.json();detail=body?.error||body?.message||''}}catch(e){}
+    throw new Error(detail||signupError.message||'অ্যাকাউন্ট তৈরি করা যায়নি');
+   }
    if(signupData?.error)throw new Error(signupData.error);
    const {data:loginData,error:loginError}=await sb.auth.signInWithPassword({email:authEmail,password});
    if(loginError)throw loginError;

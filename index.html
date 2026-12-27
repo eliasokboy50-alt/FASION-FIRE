@@ -146,13 +146,23 @@ body.admin-mode #shop .ff-search-wrap{display:none!important}</style>
 <script>
 /* Load Supabase from a UMD CDN with a deterministic fallback. */
 window.__supabaseReady=new Promise(resolve=>{
- const load=(url,fallback)=>{
-  const tag=document.createElement('script');tag.src=url;tag.async=true;
-  tag.onload=()=>resolve(!!window.supabase?.createClient);
-  tag.onerror=()=>{tag.remove();if(fallback)load(fallback,null);else resolve(false)};
+ const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'];
+ let index=0,finished=false;
+ const useModule=async()=>{
+  try{const mod=await import('https://esm.sh/@supabase/supabase-js@2?bundle');window.supabase=mod;finished=true;resolve(!!mod.createClient)}
+  catch(e){console.error('Supabase CDN fallbacks failed',e);finished=true;resolve(false)}
+ };
+ const next=()=>{
+  if(finished)return;
+  if(index>=urls.length){useModule();return}
+  const url=urls[index++],tag=document.createElement('script');let settled=false;
+  const timer=setTimeout(()=>{if(settled)return;settled=true;tag.remove();next()},6500);
+  tag.src=url;tag.async=true;
+  tag.onload=()=>{if(settled)return;settled=true;clearTimeout(timer);if(window.supabase?.createClient){finished=true;resolve(true)}else next()};
+  tag.onerror=()=>{if(settled)return;settled=true;clearTimeout(timer);tag.remove();next()};
   document.head.appendChild(tag);
  };
- load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js');
+ next();
 });
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
@@ -650,6 +660,18 @@ body:not(.admin-mode) .hero-product small{display:inline-block!important;color:#
 body:not(.admin-mode) .hero-product .hero-art{display:grid!important;place-items:center!important;padding:16px!important;background:radial-gradient(circle at 35% 25%,#fff 0%,#f4edf9 72%,#e8dcf3 100%)!important}
 body:not(.admin-mode) .hero-product .hero-art svg{display:block!important;width:100%!important;height:100%!important;max-width:190px!important;max-height:190px!important;overflow:visible;filter:drop-shadow(0 12px 12px #38214b24)}
 @media(max-width:700px){body:not(.admin-mode) .hero-product .hero-art{width:140px!important;height:140px!important;padding:14px!important}body:not(.admin-mode) .hero-product .hero-art svg{max-width:120px!important;max-height:120px!important}}
+
+/* FINAL STATIC HERO: replace broken animated product stack with a clean product-collage background */
+body:not(.admin-mode) .hero{position:relative!important;display:block!important;isolation:isolate!important;overflow:hidden!important;min-height:500px!important;padding:66px 7%!important;background:#faf8ff!important;color:#111!important;border-bottom:2px solid #c99a43!important}
+body:not(.admin-mode) .hero:before{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background-image:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.93) 32%,rgba(255,255,255,.65) 48%,rgba(255,255,255,.04) 76%),url('/hero-background.svg')!important;background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
+body:not(.admin-mode) .hero-showcase{display:none!important}
+body:not(.admin-mode) .hero-copy{position:relative!important;z-index:2!important;width:min(55%,650px)!important;max-width:650px!important}
+body:not(.admin-mode) .hero-copy>p:first-child{color:#4d2477!important;font-weight:900!important;letter-spacing:2px!important;text-shadow:none!important}
+body:not(.admin-mode) .hero-copy h1{color:#171024!important;text-shadow:0 1px 0 #fff!important;font-weight:900!important;line-height:1.08!important}
+body:not(.admin-mode) .hero-copy>p:not(:first-child){color:#25202d!important;font-weight:600!important;opacity:1!important;text-shadow:0 1px 0 #fff!important;line-height:1.7!important}
+body:not(.admin-mode) .hero .btn.primary{background:linear-gradient(115deg,#451276,#7626bd)!important;color:#fff!important;border:2px solid #e9b54f!important;border-radius:12px!important;padding:14px 20px!important;box-shadow:0 9px 24px #4b207d35!important}
+@media(max-width:700px){body:not(.admin-mode) .hero{min-height:560px!important;padding:34px 6% 250px!important}body:not(.admin-mode) .hero:before{background-image:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 45%,rgba(255,255,255,.62) 64%,rgba(255,255,255,.02) 100%),url('/hero-background.svg')!important;background-size:auto 100%!important;background-position:72% bottom!important}body:not(.admin-mode) .hero-copy{width:100%!important;max-width:100%!important}body:not(.admin-mode) .hero-copy h1{font-size:clamp(36px,9vw,48px)!important;max-width:440px!important}body:not(.admin-mode) .hero-copy>p:not(:first-child){max-width:390px!important}}
+@media(prefers-reduced-motion:reduce){body:not(.admin-mode) .hero-showcase{display:none!important}}
 </style></head><body>${pages}</body></html>`}
 
 async function downloadPackingSlips(orders,copyType='seller'){if(!orders||!orders.length){alert('প্রিন্ট করার মতো অর্ডার নেই।');return}const w=window.open('','_blank');if(!w){alert('পপ-আপ অনুমতি দিন, তারপর আবার চেষ্টা করুন।');return}try{const logo=await ffLogoPngDataUrl(),logoHtml='<img class="ff-bag-logo-img" src="'+logo+'" alt="FASHION FIRE">';w.document.open();w.document.write(packingSlipDocument(orders,copyType).replaceAll(ffLogoMarkup(),logoHtml));w.document.close();await new Promise(resolve=>{w.onload=resolve;setTimeout(resolve,4500)});try{await w.document.fonts.load('8pt "Noto Sans Bengali"');await w.document.fonts.ready}catch(e){}await Promise.all([...w.document.images].map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve()));const pageHeightPx=200*96/25.4;for(const card of w.document.querySelectorAll('.ff-customer-slip,.ff-slip')){card.style.zoom='1';card.style.breakInside='avoid';card.style.pageBreakInside='avoid';const naturalHeight=Math.max(card.getBoundingClientRect().height,card.scrollHeight,1);const fitScale=Math.min(1,(pageHeightPx-3)/naturalHeight);card.style.zoom=String(fitScale);card.dataset.pdfFitScale=fitScale.toFixed(4)}w.focus();w.print()}catch(e){w.close();alert('Customer/Seller PDF প্রস্তুত করা যায়নি: '+(e.message||String(e)))}}

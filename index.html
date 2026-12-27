@@ -167,7 +167,7 @@ window.__supabaseReady=new Promise(resolve=>{
   return;
  }
 const SUPABASE_URL='https://yqpyogvsrjhzdmuthqwh.supabase.co';
-const SUPABASE_KEY='sb_publishable_o2WOVtmuvF3CbdJsTFb0cg_lFif9hdq';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlxcHlvZ3ZzcmpoemRtdXRocXdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyODU3OTgsImV4cCI6MjExMzg2MTc5OH0.QP0dXjZWSR0SGOUaHxkqmQ_Be4MAi--ELbCDTYy5-7Y';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentCategory='all',categories=[],cart=[],activeOrderStatus='pending',editingProductId=null,existingProductImages=[],newProductImageFiles=[],currentCustomer=null,currentCustomerProfile=null,customerOrdersTimer=null;
 let productLoadVersion=0;
@@ -226,14 +226,14 @@ async function loadProducts(){
  const requestId=++productLoadVersion,count=$('count'),root=$('products'),isCurrent=()=>requestId===productLoadVersion;
  if(count)count.textContent='পণ্য লোড হচ্ছে…';
  if(root)root.innerHTML='<div class="empty" role="status" aria-live="polite">পণ্য লোড হচ্ছে…</div>';
- const timeout=(promise,ms)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('সংযোগে দেরি হচ্ছে')),ms);Promise.resolve(promise).then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)})});
+ const timeout=(promise,ms)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Supabase থেকে পণ্য আনতে সময় বেশি লাগছে')),ms);Promise.resolve(promise).then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)})});
  try{
   let data=null,error=null;
-  try{let q=sb.from('products').select('id,name,description,price,compare_at_price,image_paths,category_id,stock_quantity,sizes,colors,color_inventory').eq('is_active',true).order('created_at',{ascending:false});if(currentCategory!=='all')q=q.eq('category_id',currentCategory);const r=await timeout(q,8000);data=r.data;error=r.error}catch(e){error=e}
+  try{let q=sb.from('products').select('id,name,description,price,compare_at_price,image_paths,category_id,stock_quantity,sizes,colors,color_inventory').eq('is_active',true).order('created_at',{ascending:false});if(currentCategory!=='all')q=q.eq('category_id',currentCategory);const r=await timeout(q,15000);data=r.data;error=r.error}catch(e){error=e}
   if(!isCurrent())return;
   if(error||!Array.isArray(data)){
    const u=new URL(SUPABASE_URL+'/rest/v1/products');u.searchParams.set('select','id,name,description,price,compare_at_price,image_paths,category_id,stock_quantity,sizes,colors,color_inventory');u.searchParams.set('is_active','eq.true');u.searchParams.set('order','created_at.desc');if(currentCategory!=='all')u.searchParams.set('category_id','eq.'+currentCategory);
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
    try{const r=await fetch(u.toString(),{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},signal:controller.signal,cache:'no-store'});if(!r.ok)throw new Error('পণ্য সার্ভার থেকে পাওয়া যায়নি ('+r.status+')');data=await r.json()}finally{clearTimeout(timer)}
   }
   if(!isCurrent())return;
@@ -607,6 +607,23 @@ body:not(.admin-mode) .hero-product small{font-size:11px;font-weight:900;letter-
 @keyframes heroOrbit{to{transform:rotate(342deg)}}
 @media(max-width:700px){body:not(.admin-mode) .hero{grid-template-columns:1fr;gap:20px;min-height:0;padding:36px 6% 28px}body:not(.admin-mode) .hero-copy{max-width:100%}body:not(.admin-mode) .hero h1{font-size:clamp(34px,9vw,48px)}body:not(.admin-mode) .hero-showcase{height:270px;width:100%;border-radius:22px}body:not(.admin-mode) .hero-product span{width:132px;height:132px;font-size:76px}body:not(.admin-mode) .hero-product small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){body:not(.admin-mode) .hero-product,body:not(.admin-mode) .hero-orbit{animation:none!important}body:not(.admin-mode) .hero-product[style*="--i:0"]{opacity:1;transform:none}}
+
+/* FINAL HERO FIX: single rotating product at a time; readable copy on top */
+body:not(.admin-mode) .hero{position:relative!important;display:block!important;isolation:isolate;overflow:hidden;min-height:470px!important;padding:64px 7%!important;background:#fff!important;color:#111!important;border-bottom:2px solid #c89b55}
+body:not(.admin-mode) .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#fff 0%,#fff 42%,#ffffffd9 58%,#ffffff22 100%),radial-gradient(circle at 82% 45%,#f0e5fb 0%,#fff 58%)}
+body:not(.admin-mode) .hero-copy{position:relative!important;z-index:5!important;width:min(56%,650px)!important;max-width:650px!important}
+body:not(.admin-mode) .hero-copy>p:first-child{color:#5d3678!important;font-weight:900!important;letter-spacing:2px!important;text-shadow:none!important}
+body:not(.admin-mode) .hero-copy h1{color:#111!important;text-shadow:none!important;font-weight:900!important;line-height:1.08!important}
+body:not(.admin-mode) .hero-copy>p:not(:first-child){color:#222!important;font-weight:500!important;opacity:1!important;text-shadow:none!important;line-height:1.75!important}
+body:not(.admin-mode) .hero-showcase{position:absolute!important;inset:0 0 0 36%!important;z-index:1!important;width:auto!important;height:auto!important;min-width:0!important;display:block!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden!important;pointer-events:none}
+body:not(.admin-mode) .hero-showcase:before{content:"";position:absolute;right:7%;top:12%;width:min(42vw,380px);aspect-ratio:1;border:1px solid #e8d9f4;border-radius:50%;box-shadow:0 0 0 22px #f8f3fc,0 0 0 23px #eee2f7;opacity:.9}
+body:not(.admin-mode) .hero-orbit{display:none!important}
+body:not(.admin-mode) .hero-product{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;opacity:0!important;visibility:hidden!important;transform:translate3d(100px,15px,0) rotate(-12deg) scale(.65)!important;animation:ffHeroProduct 20s ease-in-out infinite!important;animation-delay:calc(var(--i)*2s)!important;will-change:transform,opacity;pointer-events:none}
+body:not(.admin-mode) .hero-product span{display:grid!important;place-items:center!important;width:clamp(130px,20vw,235px)!important;height:clamp(130px,20vw,235px)!important;border-radius:34px!important;background:linear-gradient(145deg,#fff,#f1e8fa)!important;border:1px solid #e5d5f0!important;box-shadow:0 22px 50px #48215d24,inset 0 2px 5px #fff!important;font-size:clamp(76px,11vw,128px)!important;filter:drop-shadow(0 10px 8px #4c315b22)}
+body:not(.admin-mode) .hero-product small{display:inline-block!important;color:#42215b!important;background:#fff!important;border:1px solid #e8d9f4!important;border-radius:30px!important;padding:7px 13px!important;font-size:11px!important;font-weight:900!important;letter-spacing:1.8px!important;box-shadow:0 6px 16px #48215d12!important}
+@keyframes ffHeroProduct{0%,100%{opacity:0;visibility:hidden;transform:translate3d(100px,15px,0) rotate(-12deg) scale(.65)}2%{opacity:1;visibility:visible}5%{opacity:1;visibility:visible;transform:translate3d(0,0,0) rotate(0) scale(1)}7%{opacity:1;visibility:visible;transform:translate3d(-6px,-10px,0) rotate(3deg) scale(1.04)}9%{opacity:0;visibility:hidden;transform:translate3d(-100px,-12px,0) rotate(13deg) scale(.78)}}
+@media(max-width:700px){body:not(.admin-mode) .hero{min-height:560px!important;padding:30px 6% 250px!important}body:not(.admin-mode) .hero:before{background:linear-gradient(180deg,#fff 0%,#fffffff2 48%,#ffffffa6 72%,#fff 100%),radial-gradient(circle at 78% 76%,#efe4fa,#fff 65%)}body:not(.admin-mode) .hero-copy{width:100%!important;max-width:100%!important}body:not(.admin-mode) .hero-copy h1{font-size:clamp(37px,9vw,48px)!important}body:not(.admin-mode) .hero-copy>p:not(:first-child){font-size:16px!important;max-width:420px}body:not(.admin-mode) .hero-showcase{inset:auto 0 0 0!important;height:250px!important}body:not(.admin-mode) .hero-showcase:before{width:210px;right:calc(50% - 105px);top:8px}body:not(.admin-mode) .hero-product span{width:116px!important;height:116px!important;font-size:70px!important;border-radius:25px!important}body:not(.admin-mode) .hero-product small{font-size:10px!important}}
+@media(prefers-reduced-motion:reduce){body:not(.admin-mode) .hero-product{animation-duration:20s!important}}
 </style></head><body>${pages}</body></html>`}
 
 async function downloadPackingSlips(orders,copyType='seller'){if(!orders||!orders.length){alert('প্রিন্ট করার মতো অর্ডার নেই।');return}const w=window.open('','_blank');if(!w){alert('পপ-আপ অনুমতি দিন, তারপর আবার চেষ্টা করুন।');return}try{const logo=await ffLogoPngDataUrl(),logoHtml='<img class="ff-bag-logo-img" src="'+logo+'" alt="FASHION FIRE">';w.document.open();w.document.write(packingSlipDocument(orders,copyType).replaceAll(ffLogoMarkup(),logoHtml));w.document.close();await new Promise(resolve=>{w.onload=resolve;setTimeout(resolve,4500)});try{await w.document.fonts.load('8pt "Noto Sans Bengali"');await w.document.fonts.ready}catch(e){}await Promise.all([...w.document.images].map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve()));const pageHeightPx=200*96/25.4;for(const card of w.document.querySelectorAll('.ff-customer-slip,.ff-slip')){card.style.zoom='1';card.style.breakInside='avoid';card.style.pageBreakInside='avoid';const naturalHeight=Math.max(card.getBoundingClientRect().height,card.scrollHeight,1);const fitScale=Math.min(1,(pageHeightPx-3)/naturalHeight);card.style.zoom=String(fitScale);card.dataset.pdfFitScale=fitScale.toFixed(4)}w.focus();w.print()}catch(e){w.close();alert('Customer/Seller PDF প্রস্তুত করা যায়নি: '+(e.message||String(e)))}}

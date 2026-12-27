@@ -169,6 +169,44 @@ window.__supabaseReady=new Promise((resolve,reject)=>{
  load();
 });
 </script>
+<script>
+/* Independent storefront product fallback: product cards must not depend on the auth SDK. */
+(function(){
+ const URL_BASE='https://yqpyogvsrjhzdmuthqwh.supabase.co';
+ const PUBLIC_KEY='sb_publishable_o2WOVtmuvF3CbdJsTFb0cg_lFif9hdq';
+ const host=document.getElementById('products'),count=document.getElementById('count');
+ if(!host)return;
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const money=n=>'৳'+Number(n||0).toLocaleString('en-BD');
+ let fallbackDone=false;
+ async function fetchAndRender(){
+  if(count)count.textContent='পণ্য লোড হচ্ছে…';
+  host.innerHTML='<div class="empty">পণ্য লোড হচ্ছে…</div>';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   const u=new URL(URL_BASE+'/rest/v1/products');
+   u.searchParams.set('select','id,name,description,price,compare_at_price,image_paths,stock_quantity,is_active');
+   u.searchParams.set('is_active','eq.true');u.searchParams.set('order','created_at.desc');
+   const response=await fetch(u.toString(),{headers:{apikey:PUBLIC_KEY,Authorization:'Bearer '+PUBLIC_KEY},cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw new Error('সার্ভার উত্তর দিয়েছে '+response.status);
+   const rows=await response.json();
+   if(!Array.isArray(rows))throw new Error('পণ্যের তথ্য সঠিক ফরম্যাটে আসেনি');
+   fallbackDone=true;window.__ffPublicProducts=rows;
+   if(count)count.textContent=rows.length+' products';
+   if(!rows.length){host.innerHTML='<div class="empty">এখনো কোনো সক্রিয় পণ্য যোগ করা হয়নি।</div>';return}
+   host.innerHTML=rows.map(p=>{
+    const img=Array.isArray(p.image_paths)?p.image_paths.find(Boolean):'';
+    const stock=Number(p.stock_quantity||0);
+    return '<article class="product" data-product="'+esc(p.id)+'">'+(img?'<img class="main-photo" src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div style="aspect-ratio:1/1.1;background:#eee"></div>')+'<div class="info"><h3>'+esc(p.name)+'</h3><div class="price">'+money(p.price)+'</div><p><small>'+(stock>0?'স্টকে আছে: '+stock:'স্টক শেষ')+'</small></p></div></article>';
+   }).join('');
+  }catch(error){
+   if(!fallbackDone){if(count)count.textContent='পণ্য লোড হয়নি';host.innerHTML='<div class="empty">পণ্য সার্ভার থেকে আনা যাচ্ছে না: '+esc(error?.message||error)+'<br><button type="button" class="btn primary" id="ffPublicRetry">আবার চেষ্টা করুন</button></div>';document.getElementById('ffPublicRetry')?.addEventListener('click',fetchAndRender)}
+   console.error('Independent product fallback failed:',error);
+  }finally{clearTimeout(timer)}
+ }
+ fetchAndRender();
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <script>
 (async()=>{

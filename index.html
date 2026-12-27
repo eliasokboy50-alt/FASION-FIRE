@@ -193,7 +193,7 @@ $('colorInventoryRows').addEventListener('change',e=>{if(e.target.matches('.colo
 function updateImageCount(){renderAdminImageRows()}
 async function loadCategories(){const {data,error}=await sb.from('product_categories').select('id,name,slug,sort_order,is_active').eq('is_active',true).order('sort_order');if(error)throw error;categories=data||[];$('filters').innerHTML='<button class="active" data-cat="all">All Items</button>'+categories.map(c=>'<button data-cat="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('');$('pcat').innerHTML='<option value="">Category নির্বাচন করুন</option>'+categories.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');$('pcat').addEventListener('change',updateSizeField);updateSizeField();$('filters').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{currentCategory=b.dataset.cat;$('filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));loadProducts()}))}
 function normalizeProductSearch(value){
- return String(value??'').toLowerCase().normalize('NFC').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[‐‑‒–—−]/g,'-').replace(/[^a-z0-9\u0980-\u09ff]+/g,' ').trim().replace(/\s+/g,' ');
+ return String(value??'').toLowerCase().normalize('NFC').replace(/[ড়ঢ়য়]/g,ch=>({'ড়':'ড়','ঢ়':'ঢ়','য়':'য়'}[ch])).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[‐‑‒–—−]/g,'-').replace(/[^a-z0-9\u0980-\u09ff]+/g,' ').trim().replace(/\s+/g,' ');
 }
 function productSearchDistance(a,b){
  if(a===b)return 0;if(!a||!b||Math.abs(a.length-b.length)>2)return 99;
@@ -203,15 +203,19 @@ function productSearchDistance(a,b){
 }
 function scoreProductSearch(product,query){
  const q=normalizeProductSearch(query);if(!q)return 1;
- const category=categories.find(c=>c.id===product.category_id)?.name||'';
- const fields=[{value:product.name,weight:12},{value:category,weight:8},{value:product.description,weight:3},{value:[...(product.colors||[]),...(product.sizes||[])].join(' '),weight:2}];
+ const category=categories.find(c=>c.id===product.category_id)||{};
+ const fields=[{value:product.name,weight:12},{value:[category.name,category.slug].join(' '),weight:8},{value:product.description,weight:3},{value:[...(product.colors||[]),...(product.sizes||[])].join(' '),weight:2}];
+ const aliases=[['ঘড়ি','watch','watches','ঘড়ি','রিস্টওয়াচ'],['watch','ঘড়ি','watches'],['ড্রেস','dress','clothing','জামা'],['dress','ড্রেস','clothing','জামা'],['জুতা','shoe','shoes','footwear'],['shoe','জুতা','shoes','footwear'],['ব্যাগ','bag','bags'],['bag','ব্যাগ','bags']];
+ const variants=[q];for(const group of aliases){const normalized=group.map(normalizeProductSearch);for(const term of normalized){if(q.split(' ').includes(term)){for(const alias of normalized){const v=q.replace(new RegExp('(^| )'+term+'(?= |$)','g'),'$1'+alias);if(!variants.includes(v))variants.push(v)}}}}
  let best=0;
  for(const field of fields){
   const value=normalizeProductSearch(field.value);if(!value)continue;
-  if(value===q)best=Math.max(best,field.weight*10);else if(value.includes(q))best=Math.max(best,field.weight*8);
-  const qTokens=q.split(' '),vTokens=value.split(' ');
+  for(const queryVariant of variants){
+  if(value===queryVariant)best=Math.max(best,field.weight*10);else if(value.includes(queryVariant))best=Math.max(best,field.weight*8);
+  const qTokens=queryVariant.split(' '),vTokens=value.split(' ');
   const matched=qTokens.map(token=>{if(vTokens.some(t=>t===token))return 5;if(vTokens.some(t=>t.startsWith(token)||token.startsWith(t)))return 4;if(vTokens.some(t=>t.includes(token)||token.includes(t)))return 3;if(token.length>=4&&vTokens.some(t=>productSearchDistance(token,t)<=((token.length>=8)?2:1)))return 2;return 0});
   if(matched.length&&matched.every(Boolean))best=Math.max(best,field.weight*(6+matched.reduce((a,b)=>a+b,0)/matched.length));else if(matched.some(Boolean))best=Math.max(best,field.weight*matched.reduce((a,b)=>a+b,0)/matched.length);
+  }
  }
  return best;
 }

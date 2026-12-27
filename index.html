@@ -204,8 +204,8 @@ function productSearchDistance(a,b){
 function scoreProductSearch(product,query){
  const q=normalizeProductSearch(query);if(!q)return 1;
  const category=categories.find(c=>c.id===product.category_id)||{};
- const fields=[{value:product.name,weight:12},{value:[category.name,category.slug].join(' '),weight:8},{value:product.description,weight:3},{value:[...(product.colors||[]),...(product.sizes||[])].join(' '),weight:2}];
- const aliases=[['ঘড়ি','watch','watches','ঘড়ি','রিস্টওয়াচ'],['watch','ঘড়ি','watches'],['ড্রেস','dress','clothing','জামা'],['dress','ড্রেস','clothing','জামা'],['জুতা','shoe','shoes','footwear'],['shoe','জুতা','shoes','footwear'],['ব্যাগ','bag','bags'],['bag','ব্যাগ','bags']];
+ const fields=[{value:product.name,weight:12},{value:[product.name,category.name,category.slug].join(' '),weight:11},{value:[category.name,category.slug].join(' '),weight:8},{value:product.description,weight:3},{value:[...(product.colors||[]),...(product.sizes||[])].join(' '),weight:2}];
+ const aliases=[['ঘড়ি','watch','watches','ঘড়ি','রিস্টওয়াচ','ghori'],['watch','ঘড়ি','watches','ghori'],['ড্রেস','dress','clothing','জামা','jama'],['dress','ড্রেস','clothing','জামা','jama'],['জুতা','shoe','shoes','footwear','juta'],['shoe','জুতা','shoes','footwear','juta'],['ব্যাগ','bag','bags'],['bag','ব্যাগ','bags']];
  const variants=[q];for(const group of aliases){const normalized=group.map(normalizeProductSearch);for(const term of normalized){if(q.split(' ').includes(term)){for(const alias of normalized){const v=q.replace(new RegExp('(^| )'+term+'(?= |$)','g'),'$1'+alias);if(!variants.includes(v))variants.push(v)}}}}
  let best=0;
  for(const field of fields){

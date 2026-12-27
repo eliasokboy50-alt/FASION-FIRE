@@ -661,9 +661,10 @@ body.admin-mode #shop .ff-search-wrap{display:none!important}.admin-stat-clickab
 .hero-product .hero-art svg{display:block!important;width:100%!important;height:100%!important;max-width:190px!important;max-height:190px!important;overflow:visible;filter:drop-shadow(0 12px 12px #38214b24)}
 @media(max-width:700px){.hero-product .hero-art{width:140px!important;height:140px!important;padding:14px!important}.hero-product .hero-art svg{max-width:120px!important;max-height:120px!important}}
 
+</style><style id="ff-hero-fix">
 /* FINAL STATIC HERO: replace broken animated product stack with a clean product-collage background */
-.hero{position:relative!important;display:block!important;isolation:isolate!important;overflow:hidden!important;min-height:500px!important;padding:66px 7%!important;background:#faf8ff!important;color:#111!important;border-bottom:2px solid #c99a43!important}
-.hero:before{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background-image:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.93) 32%,rgba(255,255,255,.65) 48%,rgba(255,255,255,.04) 76%),url('/hero-background.svg')!important;background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
+.hero{position:relative!important;display:block!important;isolation:isolate!important;overflow:hidden!important;min-height:500px!important;padding:66px 7%!important;background:transparent!important;color:#111!important;border-bottom:2px solid #c99a43!important}
+.hero:before{content:""!important;position:absolute!important;inset:0!important;z-index:0!important;background-image:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.93) 32%,rgba(255,255,255,.65) 48%,rgba(255,255,255,.04) 76%),url('/hero-background.svg')!important;background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
 .hero-showcase{display:none!important}
 .hero-copy{position:relative!important;z-index:2!important;width:min(55%,650px)!important;max-width:650px!important}
 .hero-copy>p:first-child{color:#4d2477!important;font-weight:900!important;letter-spacing:2px!important;text-shadow:none!important}
@@ -674,6 +675,7 @@ body.admin-mode #shop .ff-search-wrap{display:none!important}.admin-stat-clickab
 @media(prefers-reduced-motion:reduce){.hero-showcase{display:none!important}}
 
 .hero-copy .hero-kicker-main{color:#4b197f!important}.hero-copy .hero-kicker-dot{color:#e59b23!important}.hero-copy .hero-kicker-sub{color:#ba4b17!important}.hero-copy h1>span:first-child{color:#151321!important}.hero-copy h1>.hero-accent{color:#6422a4!important;text-shadow:0 1px 0 #fff!important}
+
 </style></head><body>${pages}</body></html>`}
 
 async function downloadPackingSlips(orders,copyType='seller'){if(!orders||!orders.length){alert('প্রিন্ট করার মতো অর্ডার নেই।');return}const w=window.open('','_blank');if(!w){alert('পপ-আপ অনুমতি দিন, তারপর আবার চেষ্টা করুন।');return}try{const logo=await ffLogoPngDataUrl(),logoHtml='<img class="ff-bag-logo-img" src="'+logo+'" alt="FASHION FIRE">';w.document.open();w.document.write(packingSlipDocument(orders,copyType).replaceAll(ffLogoMarkup(),logoHtml));w.document.close();await new Promise(resolve=>{w.onload=resolve;setTimeout(resolve,4500)});try{await w.document.fonts.load('8pt "Noto Sans Bengali"');await w.document.fonts.ready}catch(e){}await Promise.all([...w.document.images].map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve()));const pageHeightPx=200*96/25.4;for(const card of w.document.querySelectorAll('.ff-customer-slip,.ff-slip')){card.style.zoom='1';card.style.breakInside='avoid';card.style.pageBreakInside='avoid';const naturalHeight=Math.max(card.getBoundingClientRect().height,card.scrollHeight,1);const fitScale=Math.min(1,(pageHeightPx-3)/naturalHeight);card.style.zoom=String(fitScale);card.dataset.pdfFitScale=fitScale.toFixed(4)}w.focus();w.print()}catch(e){w.close();alert('Customer/Seller PDF প্রস্তুত করা যায়নি: '+(e.message||String(e)))}}

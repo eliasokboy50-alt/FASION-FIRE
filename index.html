@@ -421,9 +421,12 @@ $('customerAuthForm').addEventListener('submit',async e=>{
  btn.disabled=true;$('accountAuthMessage').textContent=customerAuthMode==='signup'?'আপনার অ্যাকাউন্ট তৈরি হচ্ছে…':'লগইন হচ্ছে…';
  try{
   if(customerAuthMode==='signup'){
-   const {data,error}=await sb.auth.signUp({email:authEmail,password,options:{data:{username:username,full_name:username}}});
-   if(error)throw error;
-   if(!data.session){$('accountAuthMessage').textContent='অ্যাকাউন্টের তথ্য নেওয়া হয়েছে, কিন্তু Supabase-এ Email Confirmation বন্ধ করতে হবে। এখনো লগইন সম্পন্ন হয়নি।';return;}
+   const {data:signupData,error:signupError}=await sb.functions.invoke('username-signup',{body:{username,password}});
+   if(signupError)throw new Error(signupError.message||'অ্যাকাউন্ট তৈরি করা যায়নি');
+   if(signupData?.error)throw new Error(signupData.error);
+   const {data:loginData,error:loginError}=await sb.auth.signInWithPassword({email:authEmail,password});
+   if(loginError)throw loginError;
+   if(!loginData.session)throw new Error('অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু লগইন সেশন পাওয়া যায়নি। আবার লগইন করুন।');
    $('accountAuthMessage').textContent='অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম, '+username;
   }else{
    const {data,error}=await sb.auth.signInWithPassword({email:authEmail,password});

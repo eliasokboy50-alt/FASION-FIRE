@@ -119,7 +119,19 @@ body.admin-mode #admin #ordersList .ordercard .notice input{background:#fff!impo
 #adminReturnCustomer{position:fixed;right:16px;bottom:92px;z-index:10001;background:linear-gradient(110deg,#9b7029,#f0d38a);color:#211606!important;border:1px solid #ffe2a0;border-radius:999px;padding:12px 16px;font-weight:800;text-decoration:none;box-shadow:0 5px 18px #0003}
 #adminReturnCustomer.hidden{display:none!important}
 
-body.admin-mode #shop .ff-search-wrap{display:none!important}</style>
+body.admin-mode #shop .ff-search-wrap{display:none!important}/* FASHION FIRE customer hero: clear static product collage, crisp copy */
+.hero{position:relative!important;display:block!important;isolation:isolate!important;overflow:hidden!important;min-height:500px!important;padding:66px 7%!important;background:transparent!important;color:#111!important;border-bottom:2px solid #c99a43!important}
+.hero:before{content:""!important;position:absolute!important;inset:0!important;z-index:0!important;background-image:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.93) 32%,rgba(255,255,255,.65) 48%,rgba(255,255,255,.04) 76%),url('/hero-background.svg')!important;background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
+.hero-showcase{display:none!important}
+.hero-copy{position:relative!important;z-index:2!important;width:min(55%,650px)!important;max-width:650px!important}
+.hero-copy>p:first-child{color:#4d2477!important;font-weight:900!important;letter-spacing:2px!important;text-shadow:none!important}
+.hero-copy h1{color:#171024!important;text-shadow:0 1px 0 #fff!important;font-weight:900!important;line-height:1.08!important}
+.hero-copy>p:not(:first-child){color:#25202d!important;font-weight:600!important;opacity:1!important;text-shadow:0 1px 0 #fff!important;line-height:1.7!important}
+.hero .btn.primary{background:linear-gradient(115deg,#451276,#7626bd)!important;color:#fff!important;border:2px solid #e9b54f!important;border-radius:12px!important;padding:14px 20px!important;box-shadow:0 9px 24px #4b207d35!important}
+.hero-copy .hero-kicker-main{color:#4b197f!important}.hero-copy .hero-kicker-dot{color:#e59b23!important}.hero-copy .hero-kicker-sub{color:#ba4b17!important}.hero-copy h1>span:first-child{color:#151321!important}.hero-copy h1>.hero-accent{color:#6422a4!important;text-shadow:0 1px 0 #fff!important}
+@media(max-width:700px){.hero{min-height:560px!important;padding:34px 6% 250px!important}.hero:before{background-image:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 45%,rgba(255,255,255,.62) 64%,rgba(255,255,255,.02) 100%),url('/hero-background.svg')!important;background-size:auto 100%!important;background-position:72% bottom!important}.hero-copy{width:100%!important;max-width:100%!important}.hero-copy h1{font-size:clamp(36px,9vw,48px)!important;max-width:440px!important}.hero-copy>p:not(:first-child){max-width:390px!important}}
+@media(prefers-reduced-motion:reduce){.hero-showcase{display:none!important}}
+</style>
 </head>
 <body>
 <header><div class="brand"><span class="ff-bag-logo" aria-label="FASHION FIRE logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="webbag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7920b5"/><stop offset=".55" stop-color="#32105e"/><stop offset="1" stop-color="#160b31"/></linearGradient><linearGradient id="webflame" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff35b"/><stop offset=".48" stop-color="#ffad00"/><stop offset="1" stop-color="#f04416"/></linearGradient></defs><path d="M26 39h68l7 72H19z" fill="url(#webbag)" stroke="#f5d8ff" stroke-width="3"/><path d="M39 42V30a21 21 0 0 1 42 0v12" fill="none" stroke="#a85bd8" stroke-width="9" stroke-linecap="round"/><path d="M34 88c15-4 20-18 29-32 5-8 12-12 23-17-3 13-10 20-19 26 10-4 19-3 27 1-9 4-17 6-25 6-8 0-11 8-16 16 12-4 21-2 29 3-17 10-33 9-48-3z" fill="url(#webflame)" stroke="#ffe99b" stroke-width="1.5"/></svg></span> FASHION <span>FIRE</span></div><nav><a href="#shop">Shop</a><a href="#account" class="account-nav-link">👤 আমার অ্যাকাউন্ট</a><a href="#about">About</a></nav></header>
@@ -660,21 +672,6 @@ body.admin-mode #shop .ff-search-wrap{display:none!important}.admin-stat-clickab
 .hero-product .hero-art{display:grid!important;place-items:center!important;padding:16px!important;background:radial-gradient(circle at 35% 25%,#fff 0%,#f4edf9 72%,#e8dcf3 100%)!important}
 .hero-product .hero-art svg{display:block!important;width:100%!important;height:100%!important;max-width:190px!important;max-height:190px!important;overflow:visible;filter:drop-shadow(0 12px 12px #38214b24)}
 @media(max-width:700px){.hero-product .hero-art{width:140px!important;height:140px!important;padding:14px!important}.hero-product .hero-art svg{max-width:120px!important;max-height:120px!important}}
-
-</style><style id="ff-hero-fix">
-/* FINAL STATIC HERO: replace broken animated product stack with a clean product-collage background */
-.hero{position:relative!important;display:block!important;isolation:isolate!important;overflow:hidden!important;min-height:500px!important;padding:66px 7%!important;background:transparent!important;color:#111!important;border-bottom:2px solid #c99a43!important}
-.hero:before{content:""!important;position:absolute!important;inset:0!important;z-index:0!important;background-image:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.93) 32%,rgba(255,255,255,.65) 48%,rgba(255,255,255,.04) 76%),url('/hero-background.svg')!important;background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
-.hero-showcase{display:none!important}
-.hero-copy{position:relative!important;z-index:2!important;width:min(55%,650px)!important;max-width:650px!important}
-.hero-copy>p:first-child{color:#4d2477!important;font-weight:900!important;letter-spacing:2px!important;text-shadow:none!important}
-.hero-copy h1{color:#171024!important;text-shadow:0 1px 0 #fff!important;font-weight:900!important;line-height:1.08!important}
-.hero-copy>p:not(:first-child){color:#25202d!important;font-weight:600!important;opacity:1!important;text-shadow:0 1px 0 #fff!important;line-height:1.7!important}
-.hero .btn.primary{background:linear-gradient(115deg,#451276,#7626bd)!important;color:#fff!important;border:2px solid #e9b54f!important;border-radius:12px!important;padding:14px 20px!important;box-shadow:0 9px 24px #4b207d35!important}
-@media(max-width:700px){.hero{min-height:560px!important;padding:34px 6% 250px!important}.hero:before{background-image:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.96) 45%,rgba(255,255,255,.62) 64%,rgba(255,255,255,.02) 100%),url('/hero-background.svg')!important;background-size:auto 100%!important;background-position:72% bottom!important}.hero-copy{width:100%!important;max-width:100%!important}.hero-copy h1{font-size:clamp(36px,9vw,48px)!important;max-width:440px!important}.hero-copy>p:not(:first-child){max-width:390px!important}}
-@media(prefers-reduced-motion:reduce){.hero-showcase{display:none!important}}
-
-.hero-copy .hero-kicker-main{color:#4b197f!important}.hero-copy .hero-kicker-dot{color:#e59b23!important}.hero-copy .hero-kicker-sub{color:#ba4b17!important}.hero-copy h1>span:first-child{color:#151321!important}.hero-copy h1>.hero-accent{color:#6422a4!important;text-shadow:0 1px 0 #fff!important}
 
 </style></head><body>${pages}</body></html>`}
 

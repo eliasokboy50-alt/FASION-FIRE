@@ -213,7 +213,7 @@ function scoreProductSearch(product,query){
   for(const queryVariant of variants){
   if(value===queryVariant)best=Math.max(best,field.weight*10);else if(value.includes(queryVariant))best=Math.max(best,field.weight*8);
   const qTokens=queryVariant.split(' '),vTokens=value.split(' ');
-  const matched=qTokens.map(token=>{if(vTokens.some(t=>t===token))return 5;if(vTokens.some(t=>t.startsWith(token)||token.startsWith(t)))return 4;if(vTokens.some(t=>t.includes(token)||token.includes(t)))return 3;if(token.length>=4&&vTokens.some(t=>productSearchDistance(token,t)<=((token.length>=8)?2:1)))return 2;return 0});
+  const matched=qTokens.map(token=>{if(vTokens.some(t=>t===token))return 5;if(vTokens.some(t=>t.startsWith(token)||token.startsWith(t)))return 4;if(vTokens.some(t=>t.includes(token)||token.includes(t))||vTokens.join('').includes(token))return 3;if(token.length>=4&&vTokens.some(t=>productSearchDistance(token,t)<=((token.length>=8)?2:1)))return 2;return 0});
   if(matched.length&&matched.every(Boolean))best=Math.max(best,field.weight*(6+matched.reduce((a,b)=>a+b,0)/matched.length));else if(matched.some(Boolean))best=Math.max(best,field.weight*matched.reduce((a,b)=>a+b,0)/matched.length);
   }
  }

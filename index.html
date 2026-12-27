@@ -144,55 +144,21 @@ body.admin-mode #admin #ordersList .ordercard .notice input{background:#fff!impo
 <section class="admin hidden" id="admin"><div class="adminbar"><h2>Admin Panel</h2><span id="authState">Not signed in</span></div><div id="loginBox"><p>অ্যাডমিন হিসেবে প্রবেশ করুন।</p><form id="loginForm"><input id="email" type="email" placeholder="Admin email" autocomplete="username" required><input id="password" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn primary wide" type="submit">Sign in</button></form><button class="btn wide" type="button" id="adminForgotPassword" style="margin-top:10px">পাসওয়ার্ড ভুলে গেছেন? ইমেইলে রিসেট লিংক নিন</button><p id="adminResetStatus" role="status"></p></div><div id="recoveryBox" class="hidden"><h3>নতুন পাসওয়ার্ড সেট করুন</h3><form id="recoveryForm"><input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)" required><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড আবার লিখুন" required><button class="btn primary wide" type="submit">পাসওয়ার্ড আপডেট করুন</button></form><p id="recoveryStatus" role="status"></p></div><div id="manageBox" class="hidden"><div class="admin-control-banner"><div><span class="admin-kicker">FASHION FIRE · CONTROL CENTER</span><h2>অ্যাডমিন কন্ট্রোল ড্যাশবোর্ড</h2><p>Products · Orders · Customers · Operations</p></div><span class="admin-secure-tag">🔒 ADMIN ONLY</span></div><div class="adminbar"><h3>অ্যাডমিন ড্যাশবোর্ড</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/?view=store" style="text-decoration:none;display:inline-flex;align-items:center">🛍️ কাস্টমার সাইট</a><button class="btn" id="logout" type="button">Sign out</button></div></div><div id="adminStats" class="admin-stats"><div class="admin-stat"><span>মোট অর্ডার</span><strong id="statOrders">—</strong></div><div class="admin-stat"><span>নতুন অর্ডার</span><strong id="statPendingOrders">—</strong></div><div class="admin-stat"><span>কনফার্ম</span><strong id="statConfirmedOrders">—</strong></div><div class="admin-stat"><span>প্রস্তুত হচ্ছে</span><strong id="statProcessingOrders">—</strong></div><div class="admin-stat"><span>কুরিয়ারে পাঠানো</span><strong id="statShippedOrders">—</strong></div><div class="admin-stat"><span>ডেলিভারির পথে</span><strong id="statOutForDeliveryOrders">—</strong></div><div class="admin-stat"><span>ডেলিভারি সম্পন্ন</span><strong id="statDeliveredOrders">—</strong></div><div class="admin-stat"><span>বাতিল</span><strong id="statCancelledOrders">—</strong></div><div class="admin-stat"><span>Not Received</span><strong id="statNotReceivedOrders">—</strong></div><div class="admin-stat"><span>মোট পণ্য</span><strong id="statProducts">—</strong></div><div class="admin-stat"><span>অর্ডার হওয়া পণ্য</span><strong id="statActiveProducts">—</strong></div></div><button type="button" id="adminMenuToggle" class="btn" style="position:absolute;right:4%;top:16px;z-index:25;border-radius:14px;font-size:18px">⋮ মেনু</button><div class="admin-tabs" id="adminDrawer"><button class="drawer-close" id="closeAdminDrawer" type="button" aria-label="বন্ধ করুন">✕</button><button class="btn active" id="showProducts" type="button" aria-pressed="true">🛍️ পণ্য ব্যবস্থাপনা</button><button class="btn" id="showOrders" type="button" aria-pressed="false">📦 কাস্টমার অর্ডার</button><button class="btn" id="showCustomers" type="button" aria-pressed="false">👥 কাস্টমার প্রোফাইল ও হিস্ট্রি</button><button class="btn" id="showSupport" type="button" aria-pressed="false">🎧 হেল্পডেস্ক সেটিংস</button></div><div id="supportPanel" class="hidden support-admin"><h3>কাস্টমার হেল্পডেস্ক সেটিংস</h3><p>এখানে নম্বর বা সোশ্যাল পেজ বদলালে ওয়েবসাইটের হেল্প বাটন ও নতুন কাস্টমার PDF-তে আপডেট হবে।</p><label>ফোন নম্বর</label><input id="supportPhone" type="tel" placeholder="01988377519"><label>WhatsApp নম্বর (দেশের কোডসহ, + ছাড়া)</label><input id="supportWhatsapp" type="tel" placeholder="8801988377519"><label>Facebook Page URL (ঐচ্ছিক)</label><input id="supportFacebook" type="url" placeholder="https://facebook.com/yourpage"><label>Telegram URL (ঐচ্ছিক)</label><input id="supportTelegram" type="url" placeholder="https://t.me/yourname"><button class="btn primary" id="saveSupportSettings" type="button">হেল্পডেস্ক সেটিংস সেভ করুন</button><p id="supportSaveStatus" role="status"></p></div><div id="customerPanel" class="hidden"><h3>কাস্টমার প্রোফাইল ও আচরণ</h3><p>ডেলিভারি রেকর্ড ও অ্যাডমিনের নোটের ভিত্তিতে কাস্টমারের ইতিহাস।</p><div id="customersList">লোড হচ্ছে…</div></div><div id="orderPanel" class="hidden"><h3>কাস্টমার অর্ডার</h3><div id="orderTabs" class="filters"><button data-status="pending" class="active">নতুন অর্ডার</button><button data-status="confirmed">Approved</button><button data-status="processing">প্রস্তুত হচ্ছে</button><button data-status="shipped">কুরিয়ারে</button><button data-status="out_for_delivery">ডেলিভারির পথে</button><button data-status="delivered">ডেলিভারি সম্পন্ন</button><button data-status="cancelled">Declined</button><button data-status="not_received">Not Received</button><button data-status="trash">🗑️ ট্র্যাশ</button></div><div id="ordersList">অর্ডার লোড হচ্ছে…</div></div><div id="productPanel"><form id="productForm"><input id="pname" placeholder="Product name" required><select id="pcat" required><option value="">Category নির্বাচন করুন</option></select><input id="price" type="number" min="0" step="0.01" placeholder="Price (৳)" required><input id="oldprice" type="number" min="0" step="0.01" placeholder="আগের দাম (৳)"><input id="discountPercent" type="number" min="0" max="99" step="1" placeholder="Discount %"><input id="stock" type="number" min="0" value="0" placeholder="Stock quantity"><div id="sizesField" class="admin-field"><label for="sizes">সাইজ (যেমন: S, M, L, XL / 30, 32, 34)</label><input id="sizes" placeholder="কমা দিয়ে সাইজ লিখুন"><small class="field-help">শার্ট, প্যান্ট, টি-শার্ট, পাঞ্জাবি ও জুতার জন্য। ঘড়ির ক্ষেত্রে প্রয়োজন নেই।</small></div><div class="admin-field wide"><label for="images">প্রতিটি ছবির জন্য আলাদা কালারের নাম (সর্বোচ্চ ১০টি ছবি)</label><input id="images" class="wide" type="file" accept="image/png,image/jpeg,image/webp" multiple><small class="field-help">ছবি নির্বাচন করলে প্রতিটি ছবির নিচে আলাদা কালারের নাম লেখার ঘর আসবে। ছবির সঙ্গে তার নাম আলাদাভাবে যুক্ত থাকবে—ক্রম গুলিয়ে যাবে না।</small><small id="imageCount" class="field-help">০ / ১০টি ছবি</small><div id="adminImageRows" class="admin-image-rows"></div><div class="admin-field wide"><label>প্রতিটি রঙের স্টক</label><small class="field-help">প্রতিটি কালারের পিস লিখুন, অথবা Unlimited নির্বাচন করুন।</small><div id="colorInventoryRows"></div></div></div><textarea id="description" class="wide" placeholder="Product description"></textarea><button class="btn primary wide" type="submit">Save Product</button></form><p id="saveStatus" role="status"></p><h3>Existing products</h3><div id="adminProducts"></div></div></div></section>
 </main><div id="ffHelpPanel" class="ff-help-panel"><h3>FASHION FIRE হেল্পডেস্ক</h3><p>অর্ডার, পণ্য বা যেকোনো প্রশ্নে আমাদের সাথে যোগাযোগ করুন।</p><div id="ffHelpLinks"><a href="tel:01988377519">📞 ফোন করুন: 01988377519</a><a href="https://wa.me/8801988377519?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20FASHION%20FIRE%20%E0%A6%B9%E0%A7%87%E0%A6%B2%E0%A7%8D%E0%A6%AA%E0%A6%A1%E0%A7%87%E0%A6%B8%E0%A7%8D%E0%A6%95%E0%A7%87%20%E0%A6%B8%E0%A6%B9%E0%A6%BE%E0%A7%9F%E0%A6%A4%E0%A6%BE%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener">💬 WhatsApp-এ মেসেজ / অভিযোগ করুন</a></div></div><button type="button" id="ffHelpButton" class="ff-help-float" onclick="(function(){var p=document.getElementById('ffHelpPanel');if(p){p.classList.toggle('open');}})()" style="pointer-events:auto;touch-action:manipulation">☏ হেল্পডেস্ক</button><footer>© <span id="year"></span> FASHION FIRE. All rights reserved.</footer>
 <script>
-/* Resilient Supabase loader: try two UMD CDNs and two independent ESM CDNs. */
-window.__supabaseReady=new Promise((resolve,reject)=>{
- let finished=false,index=0,lastError=null;
- const finish=(mod)=>{
-  if(finished)return;
-  if(mod?.createClient){finished=true;window.supabase=mod;resolve();return;}
-  if(window.supabase?.createClient){finished=true;resolve();return;}
-  next();
+/* Load Supabase from a UMD CDN with a deterministic fallback. */
+window.__supabaseReady=new Promise(resolve=>{
+ const load=(url,fallback)=>{
+  const tag=document.createElement('script');tag.src=url;tag.async=true;
+  tag.onload=()=>resolve(!!window.supabase?.createClient);
+  tag.onerror=()=>{tag.remove();if(fallback)load(fallback,null);else resolve(false)};
+  document.head.appendChild(tag);
  };
- const esmUrls=[
-  'https://esm.sh/@supabase/supabase-js@2?bundle',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
- ];
- const tryEsm=()=>{
-  if(finished)return;
-  if(index>=esmUrls.length){finished=true;reject(lastError||new Error('Supabase library could not be loaded'));return;}
-  const url=esmUrls[index++];
-  Promise.race([
-   import(url),
-   new Promise((_,rej)=>setTimeout(()=>rej(new Error('Supabase ESM CDN timeout')),12000))
-  ]).then(finish).catch(e=>{lastError=e;tryEsm()});
- };
- const umdUrls=[
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
-  'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
- ];
- const next=()=>{
-  if(finished)return;
-  if(index<umdUrls.length){
-   const url=umdUrls[index++],tag=document.createElement('script');tag.src=url;tag.async=true;
-   let settled=false;
-   const timer=setTimeout(()=>{if(settled)return;settled=true;tag.remove();lastError=new Error('Supabase UMD CDN timeout');next()},8000);
-   tag.onload=()=>{if(settled)return;settled=true;clearTimeout(timer);if(window.supabase?.createClient)finish(window.supabase);else next()};
-   tag.onerror=()=>{if(settled)return;settled=true;clearTimeout(timer);lastError=new Error('Supabase UMD CDN failed');next()};
-   document.head.appendChild(tag);return;
-  }
-  index=0;tryEsm();
- };
- const overall=setTimeout(()=>{if(!finished){finished=true;reject(new Error('Supabase library loading timed out. Please refresh and retry.'))}},42000);
- const done=()=>clearTimeout(overall);
- // Keep the outer watchdog from racing a successful load.
- window.__supabaseReady.then(done,done);
- next();
+ load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js');
 });
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <script>
 (async()=>{
- try{await window.__supabaseReady}catch(e){
+ try{const ready=await window.__supabaseReady;if(!ready||!window.supabase?.createClient)throw new Error('Supabase library unavailable')}catch(e){
   const msg='ওয়েবসাইটের সংযোগ লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজটি আবার খুলুন।';
   const p=document.getElementById('products'),c=document.getElementById('count');
   if(p)p.innerHTML='<div class="empty">'+msg+'</div>';

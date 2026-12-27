@@ -273,9 +273,21 @@ $('myOrders').addEventListener('click',async e=>{
  const del=e.target.closest('[data-delete-customer-order]');
  if(del){const o=(window.customerOrderCache||[]).find(x=>x.id===del.dataset.deleteCustomerOrder);if(!o)return;
   if(!confirm('অর্ডার #'+o.order_number+' এবং এর পণ্য/ডেলিভারি হিস্ট্রি স্থায়ীভাবে ডিলিট করবেন? পরে ফেরত আনা যাবে না।'))return;
-  del.disabled=true;const {data,error}=await sb.rpc('delete_my_order',{p_order_id:o.id});
-  if(error){alert('অর্ডার ডিলিট হয়নি: '+error.message);del.disabled=false;return}
-  window.customerOrderCache=window.customerOrderCache.filter(x=>x.id!==o.id);del.closest('.tracking-result-card').remove();loadCustomerAccount().catch(err=>alert(err.message));return;
+  del.disabled=true;del.textContent='ডিলিট হচ্ছে…';
+  try{
+   const bucket=sb.storage.from('delivery-evidence');
+   const {data:files,error:listError}=await bucket.list(o.id,{limit:1000});
+   if(listError)throw listError;
+   const paths=(files||[]).filter(f=>f.name&&!f.id?.startsWith('folder')).map(f=>o.id+'/'+f.name);
+   if(paths.length){const {error:removeError}=await bucket.remove(paths);if(removeError)throw removeError;}
+   const {error}=await sb.rpc('delete_my_order',{p_order_id:o.id});
+   if(error)throw error;
+   window.customerOrderCache=window.customerOrderCache.filter(x=>x.id!==o.id);
+   del.closest('.tracking-result-card')?.remove();
+   loadCustomerAccount().catch(err=>console.warn('অর্ডার তালিকা রিফ্রেশ হয়নি:',err));
+   alert('অর্ডার ও সংশ্লিষ্ট ডেলিভারি হিস্ট্রি ডিলিট হয়েছে।');
+  }catch(err){alert('অর্ডার ডিলিট হয়নি: '+(err?.message||String(err)));del.disabled=false;del.textContent='🗑️ এই অর্ডার হিস্ট্রি ডিলিট';}
+  return;
  }
  const b=e.target.closest('[data-download-memo]');if(!b)return;const o=(window.customerOrderCache||[]).find(x=>x.id===b.dataset.downloadMemo);if(o)downloadOrderMemo(o);
 });

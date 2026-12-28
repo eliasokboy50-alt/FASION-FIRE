@@ -1,9 +1,9 @@
 {
-  "id": "/?app=customer",
+  "id": "/",
   "name": "FASHION FIRE",
   "short_name": "FASHION FIRE",
   "description": "FASHION FIRE online shopping",
-  "start_url": "/?source=pwa",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#faf9f6",
@@ -12,13 +12,13 @@
   "icons": [
     {
       "src": "/icons/customer-192.svg",
-      "sizes": "192x192",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
       "src": "/icons/customer-512.svg",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }

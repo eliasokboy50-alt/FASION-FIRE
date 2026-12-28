@@ -1,0 +1,26 @@
+{
+  "id": "/admin?app=admin",
+  "name": "FASHION FIRE Admin",
+  "short_name": "FF Admin",
+  "description": "FASHION FIRE administration",
+  "start_url": "/admin?source=admin-app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#160b31",
+  "theme_color": "#32105e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/admin-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/admin-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,7 +1,15 @@
 {
   "rewrites": [
     {
+      "source": "/admin/install",
+      "destination": "/admin-app.html"
+    },
+    {
       "source": "/admin",
+      "destination": "/"
+    },
+    {
+      "source": "/admin/",
       "destination": "/"
     }
   ]

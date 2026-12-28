@@ -349,12 +349,12 @@ async function loadCustomerAccount(){
  if(!customerOrdersTimer)customerOrdersTimer=setInterval(()=>{if(currentCustomer)loadCustomerAccount().catch(()=>{})},30000);
  const username=user.user_metadata?.username||'কাস্টমার';
  $('welcomeCustomer').textContent='স্বাগতম, '+username;
- const {data:orders,error:oe}=await sb.from('orders').select('id,order_number,customer_name,phone,delivery_address,district,customer_note,subtotal,discount_amount,premium_applied,delivery_fee,total,status,created_at,updated_at,confirmed_at,processing_at,shipped_at,out_for_delivery_at,delivered_at,cancelled_at,estimated_delivery_at,order_items(product_name_snapshot,unit_price,line_total,quantity,selected_size,selected_color)').eq('user_id',user.id).order('created_at',{ascending:false});
+ const {data:orders,error:oe}=await sb.from('orders').select('id,order_number,customer_name,phone,delivery_address,district,customer_note,subtotal,discount_amount,premium_applied,delivery_fee,total,status,created_at,updated_at,confirmed_at,processing_at,shipped_at,out_for_delivery_at,delivered_at,cancelled_at,estimated_delivery_at,deleted_at,order_items(product_name_snapshot,unit_price,line_total,quantity,selected_size,selected_color)').eq('user_id',user.id).order('created_at',{ascending:false});
  if(oe)throw oe;
  window.customerOrderCache=orders||[];
  const {data:customerEventRows}=await sb.from('order_delivery_events').select('outcome').eq('user_id',user.id);const customerNegativeEvents=(customerEventRows||[]).filter(e=>['customer_rejected','no_answer','unavailable','other'].includes(e.outcome)).length;
  const valid=(orders||[]).filter(o=>o.status!=='cancelled');
- const delivered=valid.filter(o=>o.status==='delivered');
+ const delivered=valid.filter(o=>o.status==='delivered'&&!o.deleted_at);
  const lifetime=delivered.reduce((n,o)=>n+Math.max(0,Number(o.subtotal||0)-Number(o.discount_amount||0)),0);
  const weekAgo=Date.now()-7*86400000;
  const weekly=delivered.filter(o=>o.delivered_at&&new Date(o.delivered_at).getTime()>=weekAgo).reduce((n,o)=>n+Math.max(0,Number(o.subtotal||0)-Number(o.discount_amount||0)),0);

@@ -749,4 +749,79 @@ $('images').addEventListener('change',()=>{newProductImageFiles=[...$('images').
 $('productForm').addEventListener('submit',async e=>{e.preventDefault();const {data:sessionData}=await sb.auth.getSession();const user=sessionData.session?.user;if(!user||user.app_metadata?.role!=='admin'){$('saveStatus').textContent='Admin session পাওয়া যায়নি। আবার লগইন করুন।';return}const btn=e.submitter;btn.disabled=true;$('saveStatus').textContent='পণ্য সংরক্ষণ হচ্ছে…';try{const name=$('pname').value.trim(),slug=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36);const paths=existingProductImages.map(x=>x.url),colorNames=readAdminImageLabels(),colorInventory=readColorInventory();if(paths.length+newProductImageFiles.length>10)throw new Error('একটি পণ্যে সর্বোচ্চ ১০টি ছবি রাখা যাবে।');if(colorNames.length!==paths.length+newProductImageFiles.length||colorNames.some(x=>!x))throw new Error('প্রতিটি ছবির নিচে আলাদা করে কালারের নাম লিখুন।');for(const file of newProductImageFiles){if(file.size>5*1024*1024)throw new Error(file.name+' 5MB-এর বেশি');const ext=file.name.split('.').pop().toLowerCase();if(!['jpg','jpeg','png','webp'].includes(ext))throw new Error('শুধু JPG, PNG বা WEBP ছবি দিন');const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const up=await sb.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;paths.push(sb.storage.from('product-images').getPublicUrl(path).data.publicUrl)}const old=Number($('oldprice').value||0),sale=Number($('price').value);if(old>0&&old<=sale)throw new Error('আগের দাম নতুন দামের চেয়ে বেশি হতে হবে');const row={name,slug,category_id:$('pcat').value||null,description:$('description').value.trim(),price:Number($('price').value),compare_at_price:old>sale?old:null,stock_quantity:Object.values(colorInventory).reduce((n,v)=>n+(v.unlimited?0:Number(v.quantity||0)),0)||Number($('stock').value||0),sizes:$('sizes').value.split(',').map(x=>x.trim()).filter(Boolean),colors:colorNames,color_inventory:colorInventory,image_paths:paths,is_active:true};const result=editingProductId?await sb.from('products').update(row).eq('id',editingProductId):await sb.from('products').insert(row);if(result.error)throw result.error;editingProductId=null;$('productForm').reset();existingProductImages=[];newProductImageFiles=[];renderAdminImageRows();updateSizeField();$('productForm').querySelector('button[type=submit]').textContent='Save Product';$('saveStatus').textContent='পণ্য সফলভাবে সংরক্ষণ হয়েছে।';await loadProducts();await loadAdminProducts();$('productEditorPanel').classList.add('hidden');$('productListPanel').classList.remove('hidden')}catch(err){$('saveStatus').textContent='সংরক্ষণ হয়নি: '+(err.message||String(err))}finally{btn.disabled=false}});
 (async()=>{const tasks=await Promise.allSettled([loadCategories(),loadProducts(),checkSession(),loadCustomerAccount()]);renderCart();if(tasks[0].status==='rejected')$('filters').innerHTML='<div class="notice">ক্যাটাগরি লোড করা যায়নি: '+esc(tasks[0].reason?.message||String(tasks[0].reason))+'</div>';if(tasks[1].status==='rejected'){$('count').textContent='পণ্য লোড হয়নি';$('products').innerHTML='<div class="empty">পণ্য লোড করা যায়নি: '+esc(tasks[1].reason?.message||String(tasks[1].reason))+'</div>'}if(tasks[3].status==='rejected')$('accountAuthMessage').textContent='অ্যাকাউন্ট লোড হয়নি: '+(tasks[3].reason?.message||String(tasks[3].reason))})();
 })();
-</script></body></html>
+</script>
+<style>
+#ffInstallLayer{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.58);font-family:Arial,'Noto Sans Bengali',sans-serif}
+#ffInstallLayer.ff-open{display:flex}
+#ffInstallCard{width:min(100%,390px);background:#fff;border-radius:18px;padding:24px 20px;box-shadow:0 18px 55px #0005;text-align:center;color:#171717}
+#ffInstallCard h2{font-size:21px;margin:0 0 9px;color:#171717}
+#ffInstallCard p{font-size:14px;line-height:1.7;color:#555;margin:0 0 17px}
+#ffInstallActions{display:flex;gap:10px}
+#ffInstallActions button{flex:1;min-height:46px;border:1px solid #171717;border-radius:9px;padding:10px 12px;font-weight:700;cursor:pointer}
+#ffInstallNow{background:#171717;color:#fff}
+#ffInstallCancel{background:#fff;color:#171717}
+#ffInstallStatus{font-size:12px!important;color:#765a2b!important;margin:12px 0 0!important}
+</style>
+<div id="ffInstallLayer" role="dialog" aria-modal="true" aria-labelledby="ffInstallTitle">
+  <div id="ffInstallCard">
+    <h2 id="ffInstallTitle">FASHION FIRE অ্যাপ ইনস্টল করুন</h2>
+    <p>আরও সহজে FASHION FIRE ব্যবহার করতে অ্যাপটি ফোনে ইনস্টল করুন। ইনস্টল না করলেও ওয়েবসাইট ব্যবহার করতে পারবেন।</p>
+    <div id="ffInstallActions">
+      <button id="ffInstallNow" type="button">Install App</button>
+      <button id="ffInstallCancel" type="button">এখন নয়</button>
+    </div>
+    <p id="ffInstallStatus" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(()=>{
+  if(location.pathname!=='/' && location.pathname!=='/index.html') return;
+  const layer=document.getElementById('ffInstallLayer');
+  const installButton=document.getElementById('ffInstallNow');
+  const cancelButton=document.getElementById('ffInstallCancel');
+  const status=document.getElementById('ffInstallStatus');
+  if(!layer||!installButton||!cancelButton) return;
+  let installEvent=null;
+  const dismissedKey='ff-customer-install-dismissed';
+  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  const show=()=>{if(isStandalone()||sessionStorage.getItem(dismissedKey)==='1')return;layer.classList.add('ff-open')};
+  const hide=()=>{layer.classList.remove('ff-open');sessionStorage.setItem(dismissedKey,'1')};
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault();
+    installEvent=event;
+    if(!sessionStorage.getItem(dismissedKey)) {
+      status.textContent='আপনার ফোনে ইনস্টল করা যাবে। Install App চাপুন।';
+      show();
+    }
+  });
+  window.addEventListener('appinstalled',()=>{
+    installEvent=null;
+    layer.classList.remove('ff-open');
+    sessionStorage.setItem(dismissedKey,'1');
+  });
+  installButton.addEventListener('click',async()=>{
+    if(installEvent){
+      const promptEvent=installEvent;
+      installEvent=null;
+      try{
+        await promptEvent.prompt();
+        const choice=await promptEvent.userChoice;
+        if(choice&&choice.outcome==='accepted'){hide();return}
+        status.textContent='ইনস্টল করা হয়নি। চাইলে ওয়েবসাইট ব্যবহার চালিয়ে যান।';
+      }catch(error){
+        status.textContent='এই ব্রাউজার থেকে এখন ইনস্টল করা যাচ্ছে না। ব্রাউজারের মেনু থেকে Install app নির্বাচন করুন।';
+      }
+      return;
+    }
+    const ua=navigator.userAgent||'';
+    if(/iPhone|iPad|iPod/i.test(ua)){
+      status.textContent='ইনস্টল করতে Share আইকনে চাপুন, তারপর “Add to Home Screen” নির্বাচন করুন।';
+    }else{
+      status.textContent='ব্রাউজার ইনস্টল অনুমতি প্রস্তুত করছে। কিছুক্ষণ পেজটি খোলা রাখুন; এরপর Install App চাপুন। প্রয়োজনে ব্রাউজারের মেনু থেকে “Install app” নির্বাচন করুন।';
+    }
+  });
+  cancelButton.addEventListener('click',hide);
+  if(!isStandalone()&&!sessionStorage.getItem(dismissedKey)) setTimeout(show,900);
+})();
+</script>
+</body></html>

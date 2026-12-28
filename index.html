@@ -186,7 +186,7 @@ window.__supabaseReady=new Promise(resolve=>{
   if(p)p.innerHTML='<div class="empty">'+msg+'</div>';
   if(c)c.textContent='সংযোগ সমস্যা';
   const a=document.getElementById('accountAuthMessage');if(a)a.textContent=msg;
-  if(window.location.pathname.replace(/\\/+$/,'')==='/admin'){
+  if(window.location.pathname.replace(/\/+$/,'')==='/admin'){
    const admin=document.getElementById('admin'),login=document.getElementById('loginBox'),manage=document.getElementById('manageBox'),state=document.getElementById('authState');
    if(admin)admin.classList.remove('hidden');
    if(login)login.classList.remove('hidden');

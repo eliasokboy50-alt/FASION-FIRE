@@ -1,9 +1,9 @@
 {
-  "id": "/admin?app=admin",
+  "id": "/admin",
   "name": "FASHION FIRE Admin",
   "short_name": "FF Admin",
   "description": "FASHION FIRE administration",
-  "start_url": "/admin?source=admin-app",
+  "start_url": "/admin-app.html",
   "scope": "/",
   "display": "standalone",
   "background_color": "#160b31",
@@ -12,13 +12,13 @@
   "icons": [
     {
       "src": "/icons/admin-192.svg",
-      "sizes": "192x192",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
       "src": "/icons/admin-512.svg",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }

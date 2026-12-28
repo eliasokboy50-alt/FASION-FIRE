@@ -5,7 +5,7 @@
 <script>
 /* FASHION FIRE: route-specific install identity; no visible storefront UI changes. */
 (function(){
-  var admin=window.location.pathname.replace(/\\/+$/,'')==='/admin';
+  var admin=window.location.pathname.replace(/\/+$/,'')==='/admin';
   var manifest=document.createElement('link');
   manifest.rel='manifest';
   manifest.href=admin?'/admin.webmanifest':'/customer.webmanifest';

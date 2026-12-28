@@ -464,7 +464,7 @@ $('customerAuthForm').addEventListener('submit',async e=>{
  }finally{btn.disabled=false}
 });
 $('customerLogout').addEventListener('click',async()=>{await sb.auth.signOut();$('accountAuthMessage').textContent='আপনি লগআউট করেছেন।';await loadCustomerAccount()});
-sb.auth.onAuthStateChange((event,session)=>{if(['SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))setTimeout(async()=>{try{const u=session?.user;if(u?.app_metadata?.role==='admin'&&!isAdminRoute()){history.replaceState(null,'','/admin');syncSiteRoute();showAdmin(u)}else if(isAdminRoute()){await checkSession()}await loadCustomerAccount();await loadProducts()}catch(e){$('accountAuthMessage').textContent='অ্যাকাউন্ট আপডেট হয়নি: '+e.message}},0)});
+sb.auth.onAuthStateChange((event,session)=>{if(['SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))setTimeout(async()=>{try{const u=session?.user;if(u?.app_metadata?.role==='admin'&&!isAdminRoute()&&!isStorefrontOverride()){history.replaceState(null,'','/admin');syncSiteRoute();showAdmin(u)}else if(isAdminRoute()){await checkSession()}await loadCustomerAccount();await loadProducts()}catch(e){$('accountAuthMessage').textContent='অ্যাকাউন্ট আপডেট হয়নি: '+e.message}},0)});
 
 async function refreshTrackedOrder(){
  if(!lastTrackedOrder)return;

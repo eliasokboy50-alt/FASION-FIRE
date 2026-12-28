@@ -1,10 +1,10 @@
 {
-  "id": "/admin",
+  "id": "/admin/",
   "name": "FASHION FIRE Admin",
   "short_name": "FF Admin",
   "description": "FASHION FIRE administration",
-  "start_url": "/admin-app.html",
-  "scope": "/",
+  "start_url": "/admin/",
+  "scope": "/admin/",
   "display": "standalone",
   "background_color": "#160b31",
   "theme_color": "#32105e",
